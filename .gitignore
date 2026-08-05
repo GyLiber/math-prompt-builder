@@ -1,16 +1,19 @@
-# Python
+# Python cache
 __pycache__/
 *.py[cod]
+*$py.class
 
 # Virtual environments
-venv/
 .venv/
-.env/
+venv/
+env/
+
+# Local input documents
+input/*
+templates/*
 
 # Testing
 .pytest_cache/
-input/
-templates/
 
 # Formatting
 .ruff_cache/
