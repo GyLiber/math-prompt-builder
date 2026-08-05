@@ -9,7 +9,10 @@ from math_prompt_builder.extractor import extract_text
 from math_prompt_builder.logger import setup_logger
 from math_prompt_builder.normalizer import normalize_text
 from math_prompt_builder.chunker import chunk_text
-from math_prompt_builder.config import MAX_PROMPT_SIZE
+from math_prompt_builder.config import (
+    MAX_PROMPT_SIZE,
+    OUTPUT_DIRECTORY,
+)
 from math_prompt_builder.normalizer import normalize_text
 from math_prompt_builder.templater import (
     available_text_space,
@@ -67,7 +70,14 @@ def main() -> int:
         for chunk in chunks
     ]
 
-    write_prompts(prompts)
+    output_directory = Path(
+        OUTPUT_DIRECTORY
+    )
+
+    write_prompts(
+        prompts,
+        output_directory,
+    )
 
     logger.info(
         "Generated prompt files written successfully."
