@@ -7,6 +7,7 @@ from pathlib import Path
 from math_prompt_builder.cli import create_parser
 from math_prompt_builder.extractor import extract_text
 from math_prompt_builder.logger import setup_logger
+from math_prompt_builder.normalizer import normalize_text
 
 
 def main() -> int:
@@ -24,6 +25,11 @@ def main() -> int:
     logger.info("Reading PDF: %s", pdf_path)
 
     text = extract_text(pdf_path)
+    text = normalize_text(text)
+    
+    logger.info(
+    "Text normalization completed."
+    )
 
     logger.info(
         "Extraction completed (%d characters).",
