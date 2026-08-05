@@ -1,13 +1,18 @@
 """
-Application configuration values.
+Application configuration.
 """
+
+from math_prompt_builder.paths import (
+    OUTPUT_DIRECTORY,
+    LOG_DIRECTORY,
+    TEMPLATE_DIRECTORY,
+)
 
 MAX_PROMPT_SIZE = 7000
 
 PROMPT_PLACEHOLDER = "{TEXT}"
 
-TEMPLATE_PATH = "../templates/prompt.md"
-
-OUTPUT_DIRECTORY = "output"
-
-LOG_DIRECTORY = "logs"
+TEMPLATE_PATH = (
+    TEMPLATE_DIRECTORY
+    / "prompt.md"
+)

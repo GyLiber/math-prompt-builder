@@ -2,8 +2,6 @@
 Prompt template processing.
 """
 
-from pathlib import Path
-
 from math_prompt_builder.config import (
     PROMPT_PLACEHOLDER,
     TEMPLATE_PATH,
@@ -15,7 +13,7 @@ def load_template() -> str:
     Load the prompt template.
     """
 
-    return Path(TEMPLATE_PATH).read_text(
+    return TEMPLATE_PATH.read_text(
         encoding="utf-8"
     )
 

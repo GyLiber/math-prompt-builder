@@ -11,12 +11,29 @@ def create_parser() -> argparse.ArgumentParser:
     """
 
     parser = argparse.ArgumentParser(
-        description="Generate ChatGPT-ready prompts from PDF documents."
+        description=(
+            "Generate ChatGPT-ready prompts "
+            "from PDF documents."
+        )
     )
 
     parser.add_argument(
         "pdf",
-        help="Path to the input PDF file."
+        help="Path to the PDF document.",
+    )
+
+    parser.add_argument(
+        "--pages",
+        metavar="SPECIFICATION",
+        help=(
+            "Page selection specification. "
+            "Examples: "
+            "'5', "
+            "'5-12', "
+            "'5,8,10', "
+            "'5-8,12,20-25'. "
+            "If omitted, the entire PDF is processed."
+        ),
     )
 
     return parser

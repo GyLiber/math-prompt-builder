@@ -3,12 +3,14 @@ __pycache__/
 *.py[cod]
 
 # Virtual environments
+venv/
 .venv/
 .env/
 
 # Testing
 .pytest_cache/
 input/
+templates/
 
 # Formatting
 .ruff_cache/
@@ -21,7 +23,6 @@ dist/
 # Application output
 output/*
 logs/*
-src/logs/*
 
 # Editor files
 .vscode/

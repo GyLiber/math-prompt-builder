@@ -24,6 +24,9 @@ from math_prompt_builder.validator import validate_pdf
 from math_prompt_builder.exceptions import (
     MathPromptBuilderError,
 )
+from math_prompt_builder.pages import (
+    parse_page_specification,
+)
 
 
 def main() -> int:
@@ -38,6 +41,10 @@ def main() -> int:
 
         pdf_path = Path(args.pdf)
 
+        page_selection = parse_page_specification(
+            args.pages
+        )
+
         validate_pdf(pdf_path)
 
         logger.info(
@@ -46,7 +53,11 @@ def main() -> int:
 
         logger.info("Reading PDF: %s", pdf_path)
 
-        text = extract_text(pdf_path)
+        text = extract_text(
+            pdf_path,
+            page_selection,
+        )
+        
         text = normalize_text(text)
 
         logger.info(
@@ -80,9 +91,7 @@ def main() -> int:
             for chunk in chunks
         ]
 
-        output_directory = Path(
-            OUTPUT_DIRECTORY
-        )
+        output_directory = OUTPUT_DIRECTORY
 
         write_prompts(
             prompts,
