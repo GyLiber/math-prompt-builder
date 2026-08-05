@@ -2,7 +2,11 @@
 Application entry point.
 """
 
+from pathlib import Path
+
 from math_prompt_builder.cli import create_parser
+from math_prompt_builder.extractor import extract_text
+from math_prompt_builder.logger import setup_logger
 
 
 def main() -> int:
@@ -10,8 +14,23 @@ def main() -> int:
     Execute the application.
     """
 
+    logger = setup_logger()
+
     parser = create_parser()
-    parser.parse_args()
+    args = parser.parse_args()
+
+    pdf_path = Path(args.pdf)
+
+    logger.info("Reading PDF: %s", pdf_path)
+
+    text = extract_text(pdf_path)
+
+    logger.info(
+        "Extraction completed (%d characters).",
+        len(text)
+    )
+
+    print(text)
 
     return 0
 
