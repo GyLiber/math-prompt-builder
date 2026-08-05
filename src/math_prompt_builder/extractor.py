@@ -22,10 +22,21 @@ def extract_text(pdf_path: Path) -> str:
         Extracted PDF text.
     """
 
-    with fitz.open(pdf_path) as document:
+    try:
+        document = fitz.open(pdf_path)
+
+    except Exception as error:
+        raise RuntimeError(
+            f"Unable to open PDF: {pdf_path}"
+        ) from error
+
+    with document:
+
         pages = []
 
         for page in document:
-            pages.append(page.get_text())
+            pages.append(
+                page.get_text()
+            )
 
     return "\n".join(pages)

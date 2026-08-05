@@ -20,6 +20,7 @@ from math_prompt_builder.templater import (
     load_template,
 )
 from math_prompt_builder.writer import write_prompts
+from math_prompt_builder.validator import validate_pdf
 
 
 def main() -> int:
@@ -28,65 +29,84 @@ def main() -> int:
     """
 
     logger = setup_logger()
+    try:
+        parser = create_parser()
+        args = parser.parse_args()
 
-    parser = create_parser()
-    args = parser.parse_args()
+        pdf_path = Path(args.pdf)
 
-    pdf_path = Path(args.pdf)
+        validate_pdf(pdf_path)
 
-    logger.info("Reading PDF: %s", pdf_path)
+        logger.info(
+            "Input validation successful."
+        )
 
-    text = extract_text(pdf_path)
-    text = normalize_text(text)
+        logger.info("Reading PDF: %s", pdf_path)
 
-    logger.info(
-    "Text normalization completed."
-    )
+        text = extract_text(pdf_path)
+        text = normalize_text(text)
 
-    template = load_template()
+        logger.info(
+        "Text normalization completed."
+        )
+
+        template = load_template()
+        
+        maximum_text_size = available_text_space(
+            template,
+            MAX_PROMPT_SIZE,
+        )
+
+        logger.info(
+            "Maximum text size per prompt: %d",
+            maximum_text_size,
+        )
+
+        chunks = chunk_text(
+            text,
+            maximum_text_size,
+        )
+
+        logger.info(
+            "Generated %d prompt chunk(s).",
+            len(chunks),
+        )
+
+        prompts = [
+            build_prompt(template, chunk)
+            for chunk in chunks
+        ]
+
+        output_directory = Path(
+            OUTPUT_DIRECTORY
+        )
+
+        write_prompts(
+            prompts,
+            output_directory,
+        )
+
+        logger.info(
+            "Generated prompt files written successfully."
+        )
+
+        print(
+            f"Successfully generated {len(prompts)} prompt file(s)."
+        )
+
+        return 0
     
-    maximum_text_size = available_text_space(
-        template,
-        MAX_PROMPT_SIZE,
-    )
+    except Exception as error:
 
-    logger.info(
-        "Maximum text size per prompt: %d",
-        maximum_text_size,
-    )
+        logger.exception(
+            "Application terminated."
+        )
 
-    chunks = chunk_text(
-        text,
-        maximum_text_size,
-    )
+        print(
+            f"Error: {error}"
+        )
 
-    logger.info(
-        "Generated %d prompt chunk(s).",
-        len(chunks),
-    )
-
-    prompts = [
-        build_prompt(template, chunk)
-        for chunk in chunks
-    ]
-
-    output_directory = Path(
-        OUTPUT_DIRECTORY
-    )
-
-    write_prompts(
-        prompts,
-        output_directory,
-    )
-
-    logger.info(
-        "Generated prompt files written successfully."
-    )
-
-    print(
-        f"Successfully generated {len(prompts)} prompt file(s)."
-    )
-
+    return 1
 
 if __name__ == "__main__":
     raise SystemExit(main())
