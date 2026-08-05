@@ -4,6 +4,10 @@ PDF text extraction.
 
 from pathlib import Path
 
+from math_prompt_builder.exceptions import (
+    PdfExtractionError,
+)
+
 import fitz
 
 
@@ -26,7 +30,7 @@ def extract_text(pdf_path: Path) -> str:
         document = fitz.open(pdf_path)
 
     except Exception as error:
-        raise RuntimeError(
+        raise PdfExtractionError(
             f"Unable to open PDF: {pdf_path}"
         ) from error
 

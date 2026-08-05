@@ -21,6 +21,9 @@ from math_prompt_builder.templater import (
 )
 from math_prompt_builder.writer import write_prompts
 from math_prompt_builder.validator import validate_pdf
+from math_prompt_builder.exceptions import (
+    MathPromptBuilderError,
+)
 
 
 def main() -> int:
@@ -96,7 +99,7 @@ def main() -> int:
 
         return 0
     
-    except Exception as error:
+    except MathPromptBuilderError as error:
 
         logger.exception(
             "Application terminated."
@@ -105,6 +108,12 @@ def main() -> int:
         print(
             f"Error: {error}"
         )
+    except Exception:
+        logger.exception(
+            "Unexpected application failure."
+        )
+        
+        raise
 
     return 1
 
