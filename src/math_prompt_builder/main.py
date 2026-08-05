@@ -8,6 +8,7 @@ from math_prompt_builder.cli import create_parser
 from math_prompt_builder.extractor import extract_text
 from math_prompt_builder.logger import setup_logger
 from math_prompt_builder.normalizer import normalize_text
+from math_prompt_builder.chunker import chunk_text
 
 
 def main() -> int:
@@ -26,7 +27,7 @@ def main() -> int:
 
     text = extract_text(pdf_path)
     text = normalize_text(text)
-    
+
     logger.info(
     "Text normalization completed."
     )
@@ -37,6 +38,16 @@ def main() -> int:
     )
 
     print(text)
+    chunks = chunk_text(text)
+
+    logger.info(
+    "Generated %d prompt chunk(s).",
+    len(chunks)
+    )
+
+    for index, chunk in enumerate(chunks, start=1):
+        print(f"\n----- Chunk {index} -----\n")
+        print(chunk)
 
     return 0
 
