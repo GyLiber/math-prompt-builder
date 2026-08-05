@@ -9,6 +9,13 @@ from math_prompt_builder.extractor import extract_text
 from math_prompt_builder.logger import setup_logger
 from math_prompt_builder.normalizer import normalize_text
 from math_prompt_builder.chunker import chunk_text
+from math_prompt_builder.config import MAX_PROMPT_SIZE
+from math_prompt_builder.normalizer import normalize_text
+from math_prompt_builder.templater import (
+    available_text_space,
+    build_prompt,
+    load_template,
+)
 
 
 def main() -> int:
@@ -32,22 +39,36 @@ def main() -> int:
     "Text normalization completed."
     )
 
-    logger.info(
-        "Extraction completed (%d characters).",
-        len(text)
+    template = load_template()
+    
+    maximum_text_size = available_text_space(
+        template,
+        MAX_PROMPT_SIZE,
     )
 
-    print(text)
-    chunks = chunk_text(text)
-
     logger.info(
-    "Generated %d prompt chunk(s).",
-    len(chunks)
+        "Maximum text size per prompt: %d",
+        maximum_text_size,
     )
 
-    for index, chunk in enumerate(chunks, start=1):
-        print(f"\n----- Chunk {index} -----\n")
-        print(chunk)
+    chunks = chunk_text(
+        text,
+        maximum_text_size,
+    )
+
+    logger.info(
+        "Generated %d prompt chunk(s).",
+        len(chunks),
+    )
+
+    prompts = [
+        build_prompt(template, chunk)
+        for chunk in chunks
+    ]
+
+    for index, prompt in enumerate(prompts, start=1):
+        print(f"\n----- Prompt {index} -----\n")
+        print(prompt)
 
     return 0
 

@@ -2,10 +2,11 @@
 Prompt chunk generation.
 """
 
-from math_prompt_builder.config import MAX_CHUNK_SIZE
 
-
-def chunk_text(text: str) -> list[str]:
+def chunk_text(
+    text: str,
+    maximum_text_size: int,
+) -> list[str]:
     """
     Split text into prompt-sized chunks.
 
@@ -13,6 +14,10 @@ def chunk_text(text: str) -> list[str]:
     ----------
     text : str
         Normalized text.
+
+    maximum_text_size : int
+        Maximum number of characters allowed
+        in each text chunk.
 
     Returns
     -------
@@ -38,11 +43,12 @@ def chunk_text(text: str) -> list[str]:
             else current_chunk + "\n\n" + paragraph
         )
 
-        if len(candidate) <= MAX_CHUNK_SIZE:
+        if len(candidate) <= maximum_text_size:
             current_chunk = candidate
         else:
             if current_chunk:
                 chunks.append(current_chunk)
+
             current_chunk = paragraph
 
     if current_chunk:
