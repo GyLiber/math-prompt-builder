@@ -16,6 +16,7 @@ from math_prompt_builder.templater import (
     build_prompt,
     load_template,
 )
+from math_prompt_builder.writer import write_prompts
 
 
 def main() -> int:
@@ -66,11 +67,15 @@ def main() -> int:
         for chunk in chunks
     ]
 
-    for index, prompt in enumerate(prompts, start=1):
-        print(f"\n----- Prompt {index} -----\n")
-        print(prompt)
+    write_prompts(prompts)
 
-    return 0
+    logger.info(
+        "Generated prompt files written successfully."
+    )
+
+    print(
+        f"Successfully generated {len(prompts)} prompt file(s)."
+    )
 
 
 if __name__ == "__main__":
