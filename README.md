@@ -6,7 +6,7 @@ The purpose of this tool is to reduce repetitive preparation work when studying 
 
 ## Current Status
 
-Version: 0.1.0
+Version: 0.2.0
 
 This project is currently under active development.
 
