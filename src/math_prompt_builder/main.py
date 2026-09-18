@@ -43,15 +43,15 @@ def main() -> int:
         args = parser.parse_args()
 
         input_path = Path(args.input)
-        
+
         if input_path.is_dir():
         
             pdf_path = select_pdf(input_path)
-        
+
             if pdf_path is None:
                 print("No PDF selected.")
                 return 0
-        
+
         else:
         
             pdf_path = input_path
@@ -111,6 +111,7 @@ def main() -> int:
         write_prompts(
             prompts,
             output_directory,
+            pdf_path,
         )
 
         logger.info(
