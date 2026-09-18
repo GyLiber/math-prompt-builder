@@ -18,8 +18,10 @@ def create_parser() -> argparse.ArgumentParser:
     )
 
     parser.add_argument(
-        "pdf",
-        help="Path to the PDF document.",
+        "input",
+        help=(
+            "Input PDF file or directory containing PDF files."
+        ),
     )
 
     parser.add_argument(

@@ -27,6 +27,9 @@ from math_prompt_builder.exceptions import (
 from math_prompt_builder.pages import (
     parse_page_specification,
 )
+from math_prompt_builder.tui.pdf_browser import (
+    select_pdf,
+)
 
 
 def main() -> int:
@@ -39,7 +42,19 @@ def main() -> int:
         parser = create_parser()
         args = parser.parse_args()
 
-        pdf_path = Path(args.pdf)
+        input_path = Path(args.input)
+        
+        if input_path.is_dir():
+        
+            pdf_path = select_pdf(input_path)
+        
+            if pdf_path is None:
+                print("No PDF selected.")
+                return 0
+        
+        else:
+        
+            pdf_path = input_path
 
         page_selection = parse_page_specification(
             args.pages
