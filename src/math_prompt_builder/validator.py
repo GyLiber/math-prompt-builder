@@ -45,7 +45,10 @@ def validate_pdf(pdf_path: Path) -> None:
             "Input must be a PDF file."
         )
 
-    if not pdf_path.stat():
+    try:
+        with pdf_path.open("rb"):
+            pass
+    except OSError as error:
         raise ValidationError(
-            f"Cannot access: {pdf_path}"
-        )
+            f"Cannot read PDF: {pdf_path}"
+        ) from error
