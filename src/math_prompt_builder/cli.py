@@ -1,41 +1,19 @@
-"""
-Command-line interface handling.
-"""
+"""CLI parsing."""
 
 import argparse
 
 
 def create_parser() -> argparse.ArgumentParser:
-    """
-    Create and return the command-line argument parser.
-    """
-
     parser = argparse.ArgumentParser(
-        description=(
-            "Generate ChatGPT-ready prompts "
-            "from PDF documents."
-        )
+        description="Generate study prompts from PDFs using selectable templates."
     )
-
-    parser.add_argument(
-        "input",
-        help=(
-            "Input PDF file or directory containing PDF files."
-        ),
-    )
-
-    parser.add_argument(
-        "--pages",
-        metavar="SPECIFICATION",
-        help=(
-            "Page selection specification. "
-            "Examples: "
-            "'5', "
-            "'5-12', "
-            "'5,8,10', "
-            "'5-8,12,20-25'. "
-            "If omitted, the entire PDF is processed."
-        ),
-    )
-
+    parser.add_argument("input", nargs="?", help="PDF file or directory of PDFs")
+    parser.add_argument("--pages", metavar="SPEC", help="Pages: 5, 5-12, 5,8,11")
+    parser.add_argument("--template", metavar="NAME", help="Choose a template by name")
+    parser.add_argument("--list-templates", action="store_true",
+                        help="Show available templates")
+    parser.add_argument("--template-dir", metavar="DIRECTORY",
+                        help="Extra template directory (.md or .txt)")
+    parser.add_argument("--output", metavar="DIRECTORY",
+                        help="Output directory (default: ./output)")
     return parser
