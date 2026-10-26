@@ -1,146 +1,115 @@
 # Math Prompt Builder
 
-A Python application that extracts selected mathematical text from PDF documents and generates structured prompts for use with ChatGPT.
+Generate structured learning prompts from PDFs using selectable subject templates. The CLI works for mathematics, computer science and additional custom templates.
 
-The purpose of this tool is to reduce repetitive preparation work when studying mathematics by automating the extraction, formatting, and preparation of learning prompts.
+## Current capabilities
 
-## Current Status
+- Bundled **mathematics** and **computer-science** prompts (available after installation).
+- Additional .md/.txt templates, including an existing local templates/prompt.md.
+- Interactive template selection or explicit --template for scripts.
+- Interactive PDF selection, direct PDF paths and optional page ranges.
+- Prompt-size-aware text splitting, including long paragraphs.
+- Separate output filenames for each PDF and template.
+- Two terminal command names: math-prompt-builder and gyliber-prompt-builder.
 
-Version: 0.2.0
+## Install once (Ubuntu)
 
-This project is currently under active development.
+Python **3.10+** is supported. Install from a local checkout using pipx to expose commands in future terminals:
 
-The current version provides:
-
-- PDF text extraction.
-- Interactive PDF file selection from an input directory.
-- Selection of specific PDF pages.
-- Text normalization.
-- Prompt template integration.
-- Prompt-size-aware text chunking.
-- Generation of ChatGPT-ready prompt files.
-- PDF name included in generated output filenames.
-
-## Installation
-
-Clone the repository:
-
-```bash
-git clone <repository-url>
+~~~bash
+sudo apt install pipx
+pipx ensurepath
+git clone https://github.com/GyLiber/math-prompt-builder.git
 cd math-prompt-builder
-```
+pipx install .
+~~~
 
-Install dependencies:
+Open a new terminal if `pipx ensurepath` modified your PATH. Confirm:
 
-```bash
-pip install -r requirements.txt
-```
+~~~bash
+math-prompt-builder --list-templates
+~~~
 
-## Usage
+You may use `gyliber-prompt-builder` as an equivalent command.
 
-Run the application with an input directory:
+For a developer checkout using a virtual environment:
 
-```bash
-PYTHONPATH=src python -m math_prompt_builder.main input/
-```
+~~~bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ".[dev]"
+source .venv/bin/activate
+python -m pytest -q
+math-prompt-builder --help
+~~~
 
-The application displays the PDF files in the directory and allows the user to select one interactively.
+If using pipx, reinstall from the updated repository checkout after pulling changes with `pipx install --force .`.
 
-To select specific pages from the selected PDF:
+## Everyday usage
 
-```bash
-PYTHONPATH=src python -m math_prompt_builder.main input/ --pages 10-25
-```
+~~~bash
+math-prompt-builder ~/input-math-prompt-builder/
+~~~
 
-Page specifications may be:
+Choose a template from the numbered menu (or press q to cancel). The existing terminal PDF browser then selects a file in the directory.
 
-```
-5
-5-12
-5,8,11
-5-8,12,20-25
-```
+Non-interactive and explicit use:
 
-A PDF file may also be supplied directly:
+~~~bash
+math-prompt-builder --list-templates
+math-prompt-builder ~/input-math-prompt-builder/ --template computer-science
+math-prompt-builder ~/input-math-prompt-builder/ --template mathematics
+math-prompt-builder ~/input-math-prompt-builder/exam.pdf --pages 5-12 --template computer-science
+~~~
 
-```bash
-PYTHONPATH=src python -m math_prompt_builder.main input/example.pdf
-```
+Page ranges support `5`, `5-12`, `5,8,11`, and `5-8,12,20-25`. Without `--pages`, the entire PDF is used.
 
-Generated prompts are written to:
+By default, `output/` and `logs/` are created in the **current working directory**, not within the installed package. Set `--output PATH` if needed.
 
-```
-output/
-```
+## Add a custom template
 
-Output filenames identify their source PDF:
+Create a directory named `templates/` in the **working directory** and add a UTF-8 file, such as `templates/architecture.md`:
 
-```
-example_prompt_001.txt
-example_prompt_002.txt
-```
+~~~text
+Use evidence-driven architecture reasoning to analyze the material below:
 
-## Project Structure
+{TEXT}
+~~~
 
-```
-math-prompt-builder/
+The literal `{TEXT}` marker must appear **exactly once**. The source PDF text replaces it during generation.
 
-├── input/
-├── output/
-├── logs/
-├── templates/
-├── docs/
-├── src/
-│   └── math_prompt_builder/
-│       ├── main.py
-│       ├── cli.py
-│       ├── paths.py
-│       ├── config.py
-│       ├── validator.py
-│       ├── exceptions.py
-│       ├── extractor.py
-│       ├── pages.py
-│       ├── chunker.py
-│       ├── templater.py
-│       ├── writer.py
-│       ├── logger.py
-│       └── tui/
-│           └── pdf_browser.py
-└── README.md
-```
+Select this template by running:
 
-## AI Collaboration Acknowledgement
+~~~bash
+math-prompt-builder exam.pdf --template architecture
+~~~
 
-This repository's design, implementation, documentation, and development process were produced through iterative collaboration with ChatGPT, which acted as the lead developer throughout the project.
+To use templates stored elsewhere:
 
-ChatGPT assisted with:
+~~~bash
+math-prompt-builder exam.pdf --template architecture --template-dir ~/study-templates
+~~~
 
-- Architecture design.
-- Implementation planning.
-- Code generation.
-- Documentation structure.
-- Software engineering decisions.
+Precedence for equal template names: `--template-dir` > `./templates/` > bundled templates. Custom files are never overwritten during installation. If your original mathematics prompt lives at `templates/prompt.md`, select it using `--template prompt`. To replace the bundled mathematics template, create `templates/mathematics.md`.
 
-The repository owner directed the project goals, reviewed proposed changes, tested implementations, and made final decisions regarding acceptance of changes.
+When there are multiple templates but no interactive terminal, you must supply `--template NAME`.
+
+## Generated files
+
+Example outputs:
+
+~~~text
+output/exam_mathematics_prompt_001.txt
+output/exam_computer-science_prompt_001.txt
+~~~
+
+Each generated file is limited to 30,000 characters of template plus inserted text. Running the same PDF and template again **replaces matching output files** but does not delete older extra chunks. Use `--output` with a fresh directory to retain a complete prior run.
 
 ## Limitations
 
-Current limitations include:
-
-- No direct ChatGPT API integration.
-- No OCR support for scanned PDFs.
-- The user must manually provide the PDF page range to process.
-- Mathematical formula extraction quality depends on the PDF source.
-- Automated testing is still being expanded.
-
-## Future Development
-
-Possible future improvements:
-
-- Automated testing expansion.
-- Direct ChatGPT API integration.
-- Improved mathematical PDF handling.
-- Better document navigation support.
+- PDFs without embedded text require OCR elsewhere.
+- Extraction can distort mathematical notation, code formatting and tabular layouts. Check the generated prompt against its source.
+- The tool produces prompt files but does not call an LLM.
+- Tests include template selection, output isolation, size splitting and the PDF browser.
 
 ## License
 
